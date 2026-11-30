@@ -240,8 +240,6 @@ WantedBy=timers.target
 EOF
   systemctl --user daemon-reload
   systemctl --user enable --now cr-reap.timer
-  loginctl show-user "$USER" -p Linger | grep -q yes ||
-    echo "cr: run 'sudo loginctl enable-linger $USER' so the timer runs while you're logged out" >&2
 }
 
 case ${1:-} in

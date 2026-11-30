@@ -36,6 +36,7 @@ Type `claude` as usual. Over SSH, interactive sessions open in cr. `-p`, subcomm
 | Ctrl-Z | back to your shell, the session keeps running |
 | `cr a` | reattach |
 | `cr ls` | list sessions |
+| `/exit` | end the session, like plain claude |
 | `command claude` | skip cr |
 
 Your environment and SSH agent come along, and when Claude exits you see its last screen. `cr --help` has the rest.

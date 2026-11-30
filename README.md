@@ -54,7 +54,3 @@ Environment=CR_IDLE_LIMIT=3600
 - **WSL2:** cr can't outlive the WSL VM. Set `instanceIdleTimeout=-1` in `.wslconfig` (plus `vmIdleTimeout=-1` on Windows 11) and start WSL at boot.
 - **`env VAR=... claude`** skips the shell function. Use `f() ( export VAR=...; claude "$@" )`.
 - Hold Shift to select text. Claude's Ctrl-B needs Ctrl-B twice.
-
-## Tests
-
-`./test.sh` runs cr against a fake `claude` on a private tmux server. Tested on Debian 13 (tmux 3.5a, Claude Code 2.1.332); the tmux setup also on Ubuntu 22.04 and 24.04.

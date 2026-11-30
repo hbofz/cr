@@ -2,7 +2,7 @@
 # cr: Claude Code in a tmux session that survives SSH drops, with Remote Control on.
 set -euo pipefail
 
-IDLE_LIMIT=${CR_IDLE_LIMIT:-7200}  # seconds a detached session may sit idle before `cr reap` kills it
+IDLE_LIMIT=${CR_IDLE_LIMIT:-86400}  # seconds a detached session may sit idle before `cr reap` kills it
 PREFIX=cr-
 SELF=$(readlink -f "$0")
 T=(tmux -L cr -f "${SELF%/*}/tmux.conf")  # own tmux server and config, apart from any tmux you use yourself
@@ -16,7 +16,7 @@ cr: Claude Code sessions that survive SSH disconnects (lid closed) and stay reac
                         (no name: the most recent session, detached ones first)
   cr ls                 list sessions: Claude status, how long in it, attached / commands running
   cr reap [-n]          kill sessions that are detached, not working and idle for >= CR_IDLE_LIMIT
-                        seconds (default 7200 = 2h); -n only prints what it would kill
+                        seconds (default 86400 = 24h); -n only prints what it would kill
   cr install            install + start the systemd user timer that runs `cr reap` every 10 min
   cr --auto [args...]   what the `claude` shell function calls: cr session for interactive chats
                         typed into an SSH login, plain claude for everything else (-p, mcp, ...)

@@ -4,6 +4,8 @@ Run Claude Code over SSH without losing it when the connection drops. Close the 
 
 `cr` starts `claude` in its own tmux session with Remote Control on, and cleans up sessions you abandon.
 
+Claude Code can do this by hand now: `/bg` moves a session to the background, `claude attach` brings it back, and with "Enable Remote Control for all sessions" in `/config` you can reach it from your phone. cr is for when you'd rather not remember to: every `claude` you start over SSH is covered from the first keystroke.
+
 ## Install
 
 Needs Linux, bash, tmux, jq, and Claude Code logged in with a claude.ai account. With an API key or another provider, sessions still survive, just without Remote Control.
@@ -11,7 +13,7 @@ Needs Linux, bash, tmux, jq, and Claude Code logged in with a claude.ai account.
 ```sh
 git clone https://github.com/hbofz/cr ~/.local/share/cr
 ln -s ~/.local/share/cr/cr ~/.local/bin/cr
-cr install    # cleanup timer (systemd user unit)
+cr install    # optional: cleans up idle sessions (systemd user timer)
 ```
 
 Then in `~/.bashrc` on the server, after your PATH setup:
@@ -40,7 +42,7 @@ Your environment and SSH agent come along, and when Claude exits you see its las
 
 ## Cleanup
 
-Every 10 minutes, `cr reap` kills sessions that are detached, have been idle or waiting for 2 hours, run no commands, and haven't changed on screen. `claude --resume` brings the conversation back. To change the limit, `systemctl --user edit cr-reap.service`:
+Only if you ran `cr install`. Every 10 minutes, `cr reap` kills sessions that are detached, have been idle or waiting for 24 hours, run no commands, and haven't changed on screen. `claude --resume` brings the conversation back. Turn it off with `systemctl --user disable --now cr-reap.timer`, or change the limit with `systemctl --user edit cr-reap.service`:
 
 ```ini
 [Service]

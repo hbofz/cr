@@ -83,4 +83,4 @@ Sessions already running keep the version they started with.
 
 `./test.sh` checks which invocations get wrapped, then runs cr against a fake `claude` on a private tmux server to check the arguments, environment and exit code it really gets.
 
-Tested on Debian 13 with tmux 3.5a and Claude Code 2.1.311.
+Tested on Debian 13 with tmux 3.5a and Claude Code 2.1.332. The tmux config and a run against the fake `claude` were also checked on Ubuntu 22.04 (tmux 3.2a) and 24.04 (tmux 3.4).

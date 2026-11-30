@@ -31,6 +31,11 @@ A reaped conversation comes back with `claude --resume`.
 EOF
 }
 
+# Attaching from inside cr's own server would attach a session to itself.
+not_nested() {
+  [[ ${TMUX:-} != */cr,* ]] || { echo "cr: already inside a cr session. Ctrl-Z out first." >&2; return 1; }
+}
+
 # The terminal must be one this machine's terminfo knows (e.g. xterm-ghostty often isn't), or tmux won't draw.
 term_ok() { infocmp "${TERM:-dumb}" >/dev/null 2>&1 || export TERM=xterm-256color; }
 
@@ -89,6 +94,7 @@ agent_link() {
 
 start() {
   local name f a args=() rc=1
+  not_nested || return
   term_ok
   name=$PREFIX$(printf %s "${PWD##*/}" | tr -c 'A-Za-z0-9_-' _)-$RANDOM
   for a in "$@"; do [[ $a == --remote-control || $a == --remote-control=* ]] && rc=0; done
@@ -148,6 +154,7 @@ finish() {
 
 attach() {
   local t
+  not_nested || return
   t=$("${T[@]}" ls -F '#{session_attached} #{session_activity} #{session_name}' 2>/dev/null |
       sort -k1,1n -k2,2nr | awk -v q="${1:-}" 'q == "" || $3 == q {print $3; exit}') || true
   [ -n "$t" ] || { echo "cr: ${1:+no session named }${1:-no sessions}" >&2; return 1; }
@@ -200,8 +207,9 @@ reap() {
     echo "reaping $name ($st for $((secs / 60))m)"
     [ "${1:-}" = -n ] || "${T[@]}" kill-session -t "=$name" || true
   done
-  # Last screens nobody came back for (a session exited under a plain `tmux attach`).
-  find "$STATE" -maxdepth 1 -name '*.out' -mmin +60 -delete 2>/dev/null || true
+  # Last screens nobody came back for (a session exited under a plain `tmux attach`), and hand-off
+  # files from a session that never started (tmux killed mid-start).
+  [ "${1:-}" = -n ] || find "$STATE" -maxdepth 1 \( -name '*.out' -o -name '*.env' -o -name '*.args' -o -name '.help.*' \) -mmin +60 -delete 2>/dev/null || true
 }
 
 login() {
@@ -220,6 +228,7 @@ Description=Kill cr Claude sessions left detached and idle
 
 [Service]
 Type=oneshot
+${TMUX_TMPDIR:+Environment=TMUX_TMPDIR=$TMUX_TMPDIR}
 ExecStart=$SELF reap
 EOF
   cat >"$d/cr-reap.timer" <<'EOF'

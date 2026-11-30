@@ -50,6 +50,18 @@ Only if you ran `cr install`. Every 10 minutes, `cr reap` kills sessions that ar
 Environment=CR_IDLE_LIMIT=3600
 ```
 
+## Update or uninstall
+
+Update with `git -C ~/.local/share/cr pull`. Changes to the tmux settings apply once all your cr sessions have ended.
+
+To uninstall, delete the block from `~/.bashrc`, then:
+
+```sh
+systemctl --user disable --now cr-reap.timer
+rm ~/.config/systemd/user/cr-reap.* ~/.local/bin/cr
+rm -rf ~/.local/share/cr
+```
+
 ## Tips
 
 - **Dead connections look attached** for about two hours, which delays cleanup. `ClientAliveInterval 60` in `sshd_config` fixes that. `cr a` takes over either way.
